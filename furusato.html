@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>故乡纳税 · 外国人版上限计算</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f4f6f3;
+        --surface:#ffffff;
+        --surface-2:#eef2ec;
+        --ink:#1c2420;
+        --ink-2:#4c5a52;
+        --ink-3:#7c8a81;
+        --line:#dde4dc;
+        --green:#17684a;
+        --green-deep:#0f4d35;
+        --green-soft:#e3f0e8;
+        --red:#b3261e;
+        --red-soft:#fbeae8;
+        --red-line:#eec5c1;
+        --amber:#8a5a00;
+        --amber-soft:#fdf3da;
+        --amber-line:#ecd9a0;
+        --gold:#c8a24a;
+        --radius:14px;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#111613;
+          --surface:#1a211c;
+          --surface-2:#232c25;
+          --ink:#eef3ee;
+          --ink-2:#b9c6bc;
+          --ink-3:#8b9a8f;
+          --line:#2e3a31;
+          --green:#4db488;
+          --green-deep:#7cc9a5;
+          --green-soft:#1d3227;
+          --red:#ff9d94;
+          --red-soft:#3a201d;
+          --red-line:#6b3a35;
+          --amber:#f0c569;
+          --amber-soft:#38300f;
+          --amber-line:#6b5a1e;
+          --gold:#c8a24a;
+        }
+      }
+      *{box-sizing:border-box;}
+      html{-webkit-text-size-adjust:100%;}
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Noto Sans SC",-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+        font-size:16px;
+        line-height:1.65;
+      }
+      .wrap{max-width:660px;margin:0 auto;padding:0 16px 40px;}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px;}
+      :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px;}
+
+      /* ---------- header ---------- */
+      header{padding:26px 2px 6px;}
+      .kicker{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--green);}
+      h1{
+        font-family:"Noto Serif SC","Noto Sans SC",serif;
+        font-size:30px;line-height:1.3;font-weight:900;margin:6px 0 8px;
+      }
+      .sub{color:var(--ink-2);font-size:15px;margin:0 0 14px;}
+      .countdown{
+        display:flex;align-items:center;gap:12px;
+        background:var(--green-deep);color:#fff;
+        border-radius:var(--radius);padding:14px 16px;
+      }
+      @media (prefers-color-scheme: dark){ .countdown{background:#173d2b;} }
+      .countdown .num{
+        font-size:38px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;
+      }
+      .countdown .txt{font-size:14px;line-height:1.5;}
+      .countdown .txt b{display:block;font-size:15px;}
+      .countdown.over{background:var(--red);}
+
+      /* ---------- result card ---------- */
+      .result{
+        margin-top:16px;background:var(--surface);
+        border:1px solid var(--line);border-top:5px solid var(--green);
+        border-radius:var(--radius);padding:20px 18px 18px;
+      }
+      .result .label{font-size:14px;color:var(--ink-2);font-weight:500;}
+      .big{
+        font-size:52px;font-weight:900;line-height:1.15;color:var(--green-deep);
+        font-variant-numeric:tabular-nums;margin:2px 0 2px;word-break:break-all;
+      }
+      .big small{font-size:22px;font-weight:700;}
+      .big-sub{font-size:13px;color:var(--ink-3);margin:0 0 16px;}
+      .bar{
+        height:14px;border-radius:99px;background:var(--surface-2);overflow:hidden;
+        border:1px solid var(--line);
+      }
+      .bar > i{
+        display:block;height:100%;width:0%;
+        background:var(--green);border-radius:99px;
+        transition:width .35s ease;
+      }
+      .bar.over > i{background:var(--red);}
+      .bar-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums;}
+      .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+      .stat{background:var(--surface-2);border-radius:10px;padding:10px 12px;}
+      .stat .k{font-size:13px;color:var(--ink-2);}
+      .stat .v{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.35;}
+      .stat .v small{font-size:13px;font-weight:700;}
+      .selfpay{
+        margin-top:14px;padding:12px 14px;border-radius:10px;
+        background:var(--green-soft);font-size:15px;
+      }
+      .selfpay.bad{background:var(--red-soft);color:var(--red);}
+      .selfpay b{font-variant-numeric:tabular-nums;}
+      @media (prefers-reduced-motion: reduce){ .bar > i{transition:none;} }
+
+      /* ---------- alerts ---------- */
+      .alerts{margin-top:16px;display:grid;gap:10px;}
+      .alert{border-radius:var(--radius);padding:14px 16px;font-size:15px;border:1px solid var(--line);background:var(--surface);}
+      .alert h3{margin:0 0 4px;font-size:16px;}
+      .alert p{margin:0;}
+      .alert p + p{margin-top:6px;}
+      .alert.danger{background:var(--red-soft);border-color:var(--red-line);color:var(--ink);}
+      .alert.danger h3{color:var(--red);}
+      .alert.warn{background:var(--amber-soft);border-color:var(--amber-line);}
+      .alert.warn h3{color:var(--amber);}
+      .alert.ok{border-color:var(--green);background:var(--green-soft);}
+      .alert.ok h3{color:var(--green-deep);}
+      .alert .date{font-weight:900;}
+
+      /* ---------- form ---------- */
+      section.form{margin-top:26px;}
+      h2.sec{
+        font-size:19px;font-weight:900;margin:26px 0 4px;
+        display:flex;align-items:baseline;gap:8px;
+      }
+      h2.sec .no{
+        font-size:13px;color:#fff;background:var(--green);border-radius:6px;
+        padding:1px 8px;font-weight:700;letter-spacing:.05em;
+      }
+      .sec-note{font-size:13px;color:var(--ink-3);margin:0 0 10px;}
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;}
+      .field + .field{margin-top:18px;}
+      label.flabel{display:block;font-weight:700;font-size:15px;margin-bottom:6px;}
+      .hint{font-size:13px;color:var(--ink-3);margin-top:4px;}
+      .money{display:flex;align-items:stretch;gap:0;}
+      .money input{
+        flex:1;min-width:0;font-size:20px;font-weight:700;
+        padding:10px 12px;border:1.5px solid var(--line);border-radius:10px 0 0 10px;
+        background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums;
+      }
+      .money .unit{
+        display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:15px;
+        background:var(--surface-2);border:1.5px solid var(--line);border-left:none;border-radius:0 10px 10px 0;color:var(--ink-2);
+      }
+      .money.single input{border-radius:10px;}
+      .fmt{font-size:13px;color:var(--green);font-weight:700;margin-top:4px;min-height:20px;font-variant-numeric:tabular-nums;}
+      .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+      .chips button{
+        border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);
+        border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:38px;
+        font-family:inherit;
+      }
+      .chips button:active{background:var(--green-soft);border-color:var(--green);color:var(--green-deep);}
+
+      .seg{display:grid;gap:8px;}
+      .seg.c2{grid-template-columns:1fr 1fr;}
+      .seg label{
+        position:relative;display:flex;align-items:center;gap:8px;
+        border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;
+        font-size:15px;cursor:pointer;min-height:48px;background:var(--surface);
+      }
+      .seg input{
+        appearance:none;-webkit-appearance:none;flex:none;margin:0;
+        width:20px;height:20px;min-height:20px;border-radius:50%;
+        border:2px solid var(--ink-3);background:transparent;cursor:pointer;
+      }
+      .seg input:checked{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 4px var(--surface);}
+      .seg label:has(input:checked){border-color:var(--green);background:var(--green-soft);font-weight:700;}
+      .seg small{display:block;font-weight:400;color:var(--ink-2);font-size:12.5px;line-height:1.45;}
+
+      .stepper{display:flex;align-items:center;gap:14px;}
+      .stepper button{
+        width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);
+        background:var(--surface);font-size:22px;font-weight:700;color:var(--green-deep);
+        cursor:pointer;font-family:inherit;line-height:1;
+      }
+      .stepper button:disabled{opacity:.35;cursor:default;}
+      .stepper .val{font-size:24px;font-weight:900;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;}
+      .stepper .val small{font-size:14px;font-weight:700;color:var(--ink-2);}
+
+      details.toggle{margin-top:10px;}
+      details.toggle summary{
+        cursor:pointer;font-size:14px;font-weight:700;color:var(--green);
+        padding:8px 0;list-style:none;display:flex;align-items:center;gap:6px;min-height:36px;
+      }
+      details.toggle summary::-webkit-details-marker{display:none;}
+      details.toggle summary::before{content:"＋";font-weight:900;}
+      details.toggle[open ] summary::before{content:"－";}
+      .manual-box{padding-top:6px;}
+
+      /* breakdown */
+      .breakdown{margin-top:26px;}
+      .breakdown table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums;}
+      .breakdown td{padding:8px 2px;border-bottom:1px solid var(--line);vertical-align:top;}
+      .breakdown td:last-child{text-align:right;font-weight:700;white-space:nowrap;}
+      .breakdown tr:last-child td{border-bottom:none;}
+      .breakdown .note{font-size:13px;color:var(--ink-3);margin-top:10px;}
+
+      .always{margin-top:26px;}
+      .always ul{margin:8px 0 0;padding-left:20px;font-size:15px;}
+      .always li + li{margin-top:8px;}
+
+      /* ---------- promo (Rakuten) ---------- */
+      .promo{margin-top:26px;}
+      .promo-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 4px;}
+      .promo-head h2{font-size:19px;font-weight:900;margin:0;}
+      .pr-pill{
+        font-size:12px;font-weight:700;letter-spacing:.04em;
+        background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line);
+        border-radius:99px;padding:2px 10px;white-space:nowrap;
+      }
+      .promo-remain{font-size:15px;margin:0 0 10px;color:var(--ink-2);}
+      .promo-remain b{color:var(--green-deep);font-variant-numeric:tabular-nums;}
+      .promo-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;}
+      .promo-card + .promo-card{margin-top:10px;}
+      .promo-card h3{margin:0 0 4px;font-size:16.5px;line-height:1.45;}
+      .promo-card p{margin:0;font-size:14.5px;color:var(--ink-2);}
+      .promo-card p + p{margin-top:6px;}
+      .promo-tag{
+        display:inline-block;font-size:12px;font-weight:700;color:var(--green-deep);
+        background:var(--green-soft);border-radius:6px;padding:1px 8px;margin-bottom:8px;
+      }
+      .promo-meta{font-size:13px;color:var(--ink-3);margin-top:8px;font-variant-numeric:tabular-nums;}
+      .promo-btn{
+        display:flex;align-items:center;justify-content:center;gap:6px;
+        margin-top:12px;min-height:50px;padding:12px 16px;
+        background:var(--green);color:#fff;border-radius:10px;
+        font-size:16px;font-weight:900;text-decoration:none;text-align:center;
+      }
+      .promo-btn:active{background:var(--green-deep);}
+      .promo-btn.sub{background:var(--surface);color:var(--green-deep);border:1.5px solid var(--green);}
+      .promo-note{font-size:12.5px;color:var(--ink-3);margin-top:10px;}
+
+      footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--ink-2);}
+      footer a{color:var(--green);font-weight:700;display:inline-block;padding:6px 0;min-height:32px;}
+      footer p{margin:0 0 8px;}
+      .privacy{font-size:13px;color:var(--ink-3);}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="kicker">ふるさと納税 · 2026 年</div>
+        <h1>故乡纳税 · 外国人版上限计算</h1>
+        <p class="sub">算出你今年捐多少以内、自付只要约 2,000 日元，并避开外国人最容易踩的「离日作废」「第一年没税可扣」两个大坑。</p>
+        <div class="countdown" id="countdown" role="status">
+          <div class="num" id="cdNum">—</div>
+          <div class="txt" id="cdTxt"><b>距离 2026 年捐赠截止</b>截止日：2026 年 12 月 31 日（周四）</div>
+        </div>
+      </header>
+
+      <!-- 结果 -->
+      <div class="result" aria-live="polite">
+        <div class="label">你今年的控除上限估算（捐赠总额）</div>
+        <div class="big"><span id="limitNum">0</span><small> 日元</small></div>
+        <p class="big-sub">估算值 · 按下方信息实时计算，实际以市区町村和税务署认定为准</p>
+        <div class="bar" id="bar"><i id="barFill"></i></div>
+        <div class="bar-meta"><span id="barLeft">已捐 0 日元</span><span id="barRight">上限 0 日元</span></div>
+        <div class="stats">
+          <div class="stat"><div class="k">今年已捐</div><div class="v"><span id="donatedNum">0</span><small> 日元</small></div></div>
+          <div class="stat"><div class="k" id="remainLabel">还可再捐</div><div class="v"><span id="remainNum">0</span><small> 日元</small></div></div>
+        </div>
+        <div class="selfpay" id="selfpay"></div>
+      </div>
+
+      <!-- 动态提醒 -->
+      <div class="alerts" id="alerts"></div>
+
+      <!-- 输入 -->
+      <section class="form" aria-label="计算输入">
+        <h2 class="sec"><span class="no">STEP 1</span>你的收入和家庭</h2>
+        <div class="card">
+          <div class="field">
+            <label class="flabel" for="income">预计 2026 年工资年收入（税前总额）</label>
+            <div class="money">
+              <input id="income" type="text" inputmode="numeric" autocomplete="off" value="4,000,000" aria-describedby="incomeFmt" />
+              <span class="unit">日元</span>
+            </div>
+            <div class="fmt" id="incomeFmt"></div>
+            <div class="chips" role="group" aria-label="常用年收入">
+              <button type="button" data-income="3000000">300 万</button>
+              <button type="button" data-income="4000000">400 万</button>
+              <button type="button" data-income="5000000">500 万</button>
+              <button type="button" data-income="6000000">600 万</button>
+              <button type="button" data-income="8000000">800 万</button>
+            </div>
+            <p class="hint">看源泉征收票的「支払金額」，或按今年 1–12 月预计工资＋奖金总额填。只算日本工资收入。</p>
+          </div>
+
+          <div class="field">
+            <span class="flabel" id="famLabel">家庭情况</span>
+            <div class="seg" role="radiogroup" aria-labelledby="famLabel">
+              <label><input type="radio" name="family" value="single" checked /><span>单身（无配偶）</span></label>
+              <label><input type="radio" name="family" value="spouse_low" /><span>有配偶，配偶年收入 ≤ 103 万日元<small>可享配偶扣除；扣除越多税额越低，上限也会相应降低</small></span></label>
+              <label><input type="radio" name="family" value="spouse_high" /><span>有配偶，配偶有较高收入<small>无配偶扣除（配偶特别扣除未计入本估算）</small></span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="flabel" id="depLabel">扶养人数（配偶以外）</span>
+            <div class="stepper">
+              <button type="button" id="depMinus" aria-label="扶养人数减少">−</button>
+              <div class="val"><span id="depVal">0</span> <small>人</small></div>
+              <button type="button" id="depPlus" aria-label="扶养人数增加">＋</button>
+            </div>
+            <p class="hint">指税法上的扶养亲属（如子女、父母），每人按住民税扶养扣除 33 万日元估算。</p>
+          </div>
+        </div>
+
+        <h2 class="sec"><span class="no">STEP 2</span>扣除与已捐情况</h2>
+        <div class="card">
+          <div class="field">
+            <span class="flabel">社会保险费（健康保险＋年金＋雇用保险）</span>
+            <p class="hint" style="margin:0 0 6px;">默认按年收入约 14.5% 自动估算：<b id="socialAuto" style="color:var(--ink);">—</b></p>
+            <details class="toggle" id="socialToggle">
+              <summary>手动输入实际金额（看源泉征收票更准）</summary>
+              <div class="manual-box">
+                <div class="money">
+                  <input id="socialManual" type="text" inputmode="numeric" autocomplete="off" placeholder="例如 580,000" />
+                  <span class="unit">日元</span>
+                </div>
+                <div class="fmt" id="socialFmt"></div>
+                <p class="hint">展开并填入后，以手动金额为准；清空则恢复自动估算。</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="otherDeduct">其他扣除合计（可选）</label>
+            <div class="money single">
+              <input id="otherDeduct" type="text" inputmode="numeric" autocomplete="off" placeholder="0" />
+            </div>
+            <div class="fmt" id="otherFmt"></div>
+            <p class="hint">住宅贷款扣除、医疗费扣除、iDeCo、生命保险料扣除等合计。填了会降低上限；不确定可先留空（上限会估得偏高，捐时请保守）。</p>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="donated">今年已经捐了多少？</label>
+            <div class="money">
+              <input id="donated" type="text" inputmode="numeric" autocomplete="off" placeholder="0" />
+              <span class="unit">日元</span>
+            </div>
+            <div class="fmt" id="donatedFmt"></div>
+          </div>
+
+          <div class="field">
+            <span class="flabel" id="muniLabel">今年捐赠的自治体数量</span>
+            <div class="stepper">
+              <button type="button" id="muniMinus" aria-label="自治体数量减少">−</button>
+              <div class="val"><span id="muniVal">0</span> <small>个</small></div>
+              <button type="button" id="muniPlus" aria-label="自治体数量增加">＋</button>
+            </div>
+            <p class="hint">同一个自治体捐多次只算 1 个。超过 5 个就不能用一站式特例。</p>
+          </div>
+        </div>
+
+        <h2 class="sec"><span class="no">STEP 3</span>外国人专属三问</h2>
+        <p class="sec-note">这三题决定你的扣除会不会作废，比金额更重要。</p>
+        <div class="card">
+          <div class="field">
+            <span class="flabel" id="arrLabel">① 你是哪一年来日本开始生活的？</span>
+            <div class="seg c2" role="radiogroup" aria-labelledby="arrLabel">
+              <label><input type="radio" name="arrival" value="2026" /><span>2026 年刚来</span></label>
+              <label><input type="radio" name="arrival" value="2025" /><span>2025 年</span></label>
+              <label><input type="radio" name="arrival" value="earlier" checked /><span>更早以前</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="flabel" id="stayLabel">② 2027 年 1 月 1 日，你还会在日本有住民登记吗？</span>
+            <div class="seg" role="radiogroup" aria-labelledby="stayLabel">
+              <label><input type="radio" name="stay" value="yes" checked /><span>是，会在日本</span></label>
+              <label><input type="radio" name="stay" value="no" /><span>否，要回国 / 离开日本</span></label>
+              <label><input type="radio" name="stay" value="unsure" /><span>还不确定</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="flabel" id="kakLabel">③ 你本来就需要办确定申告吗？</span>
+            <div class="seg c2" role="radiogroup" aria-labelledby="kakLabel">
+              <label><input type="radio" name="kakutei" value="no" checked /><span>不需要</span></label>
+              <label><input type="radio" name="kakutei" value="yes" /><span>需要</span></label>
+            </div>
+            <p class="hint">例如：副业所得超过 20 万日元、要报医疗费扣除、年收入超过 2,000 万、两处以上工资等，任一符合就选「需要」。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 计算明细 -->
+      <div class="breakdown">
+        <details class="toggle">
+          <summary>查看计算明细（怎么算出来的）</summary>
+          <div class="card" style="margin-top:8px;">
+            <table>
+              <tr><td>工资年收入</td><td id="bdIncome">—</td></tr>
+              <tr><td>− 给与所得控除（工资扣除）</td><td id="bdDeduct">—</td></tr>
+              <tr><td>＝ 给与所得</td><td id="bdSalary">—</td></tr>
+              <tr><td>− 社会保险费</td><td id="bdSocial">—</td></tr>
+              <tr><td>− 住民税基础扣除 43 万等各项扣除</td><td id="bdBasic">—</td></tr>
+              <tr><td>＝ 住民税课税所得</td><td id="bdTaxable">—</td></tr>
+              <tr><td>住民税所得割（约 10% − 调整扣除 2,500）</td><td id="bdWari">—</td></tr>
+              <tr><td>所得税边际税率</td><td id="bdRate">—</td></tr>
+              <tr><td>控除上限 ＝ 所得割 × 20% ÷（0.9 − 税率 × 1.021）＋ 2,000</td><td id="bdLimit">—</td></tr>
+            </table>
+            <p class="note">简化估算：未计入配偶特别扣除、特定扶养的加算、均等割、税额控除细节等，个人情况不同会有出入。已用公开目安表校准（单身年收 300 万 → 约 2.8 万；400 万 → 约 4.2 万）。</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- 通用提醒 -->
+      <div class="always">
+        <h2 class="sec">捐之前必看</h2>
+        <div class="card">
+          <ul>
+            <li><b>姓名和地址必须与住民票登记完全一致</b>，包括汉字写法、假名注音、地址的番地表记。不一致可能导致扣除失败——下单时照着住民票或 My Number 卡逐字核对。</li>
+            <li><b>别再按「有积分返点」的旧攻略选平台了：</b>2025 年 10 月起，各平台已停止故乡纳税的积分返点，返礼品和金额本身才是比较标准。</li>
+            <li>捐赠必须在 <b>2026 年 12 月 31 日</b>前完成支付才算今年的份额；年末平台拥挤、支付截止时间各家不同，别拖到最后一天。</li>
+            <li>收据（寄附金受領証明書）请全部保存好，确定申告时要用；一站式特例也要留意自治体寄来的受理通知。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 楽天ふるさと納税 推广区 -->
+      <div class="promo">
+        <div class="promo-head">
+          <h2>下一步：去楽天挑返礼品</h2>
+          <span class="pr-pill">PR｜含推广链接</span>
+        </div>
+        <p class="promo-remain" id="promoRemain">按上方计算结果，在你的剩余额度内挑返礼品，别超额。</p>
+
+        <div class="promo-card">
+          <span class="promo-tag">主入口 · 按额度自己挑</span>
+          <h3>楽天ふるさと納税会场</h3>
+          <p>每个人的上限都不一样，先进会场按<b>捐赠金额、品类、地区</b>筛选，凑着自己的剩余额度选——想捐海鲜、肉、水果还是日用品，都从这里找。</p>
+          <a class="promo-btn" href="https://a.r10.to/h50VoK" target="_blank" rel="sponsored noopener">去会场按额度挑选 →</a>
+        </div>
+
+        <div class="promo-card">
+          <span class="promo-tag">亲测推荐</span>
+          <h3>北海道别海町 扇贝（ホタテ訳あり）</h3>
+          <p>这款我自己实际买过，日常吃很合适，不知道从哪款开始看的话，可以先从它看起。「訳あり」是略带瑕疵的规格，介意品相的话先看清商品页说明再下单。</p>
+          <p class="promo-meta">楽天ふるさと納税人气返礼品 · 评价约 4.84 分（31,707 条）· 页面标注「3 年连续综合第 1 位」</p>
+          <a class="promo-btn sub" href="https://a.r10.to/h5KFtZ" target="_blank" rel="sponsored noopener">在楽天看这款扇贝 →</a>
+        </div>
+
+        <p class="promo-note">本区含楽天推广链接：经由本页链接购买，我可能获得楽天的推广报酬，你的支付金额和故乡纳税扣除不受影响。返礼品的捐赠金额、规格和发货时间以楽天商品页为准；下单前记得核对姓名、地址与住民票一致，并确认总捐赠额不超过上方算出的上限。</p>
+      </div>
+
+      <footer>
+        <p>本工具为一般信息估算，不是税务师针对你个人情况的结论；实际扣除金额以市区町村和税务署的认定为准。重要决定前建议查阅官方说明或咨询税务署 / 税理士。</p>
+        <p>规则依据：
+          <a href="https://www.furusato-tax.jp/" target="_blank" rel="noopener">总务省 ふるさと納税门户网站</a> ·
+          <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm" target="_blank" rel="noopener">国税厅 Tax Answer No.1155（ふるさと納税）</a>
+        </p>
+        <p class="privacy">所有计算都在你的浏览器本地完成，输入内容不会上传到任何服务器。</p>
+      </footer>
+    </div>
+
+    <script>
+      (function(){
+        "use strict";
+        var $ = function(id){ return document.getElementById(id); };
+
+        /* ---------- helpers ---------- */
+        function parseMoney(el){
+          var v = (el.value || "").replace(/[^\d]/g, "");
+          return v === "" ? 0 : parseInt(v, 10);
+        }
+        function fmt(n){ return Math.round(n).toLocaleString("ja-JP"); }
+        function fmtMan(n){
+          if (n <= 0) return "";
+          var man = n / 10000;
+          var s = (Math.round(man * 10) / 10).toLocaleString("ja-JP");
+          return "≈ " + s + " 万日元";
+        }
+        function bindFmt(inputId, fmtId){
+          var input = $(inputId), out = $(fmtId);
+          function upd(){
+            var raw = input.value.replace(/[^\d]/g, "");
+            if (raw !== "" && input.value !== fmt(parseInt(raw,10))) {
+              var pos = input.selectionStart;
+              input.value = fmt(parseInt(raw,10));
+            }
+            out.textContent = fmtMan(parseMoney(input));
+          }
+          input.addEventListener("input", function(){ upd(); recalc(); });
+          upd();
+        }
+
+        /* ---------- countdown ---------- */
+        (function countdown(){
+          var now = new Date();
+          var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          var deadline = new Date(2026, 11, 31);
+          var days = Math.round((deadline - today) / 86400000);
+          var box = $("countdown"), num = $("cdNum"), txt = $("cdTxt");
+          if (days > 0) {
+            num.textContent = days + " 天";
+            txt.innerHTML = "<b>距离 2026 年捐赠截止</b>截止日：2026 年 12 月 31 日（周四）· 年内支付完成才算今年份额";
+          } else if (days === 0) {
+            num.textContent = "今天";
+            txt.innerHTML = "<b>今天就是截止日</b>2026 年 12 月 31 日（周四）· 请确认平台的支付截止时间";
+          } else {
+            box.classList.add("over");
+            num.textContent = "已截止";
+            txt.innerHTML = "<b>2026 年的捐赠期已结束</b>2027 年起的捐赠将计入 2027 年份额，上限按 2027 年收入重新估算";
+          }
+        })();
+
+        /* ---------- steppers ---------- */
+        var state = { dep: 0, muni: 0 };
+        function stepper(minusId, plusId, valId, key, min, max){
+          $(minusId).addEventListener("click", function(){ if (state[key] > min){ state[key]--; sync(); } });
+          $(plusId).addEventListener("click", function(){ if (state[key] < max){ state[key]++; sync(); } });
+          function sync(){
+            $(valId).textContent = state[key];
+            $(minusId).disabled = state[key] <= min;
+            $(plusId).disabled = state[key] >= max;
+            recalc();
+          }
+          $(valId).textContent = state[key];
+          $(minusId).disabled = true;
+        }
+        stepper("depMinus", "depPlus", "depVal", "dep", 0, 4);
+        stepper("muniMinus", "muniPlus", "muniVal", "muni", 0, 10);
+
+        /* ---------- quick chips ---------- */
+        var chips = document.querySelectorAll("[data-income]");
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].addEventListener("click", function(){
+            $("income").value = fmt(parseInt(this.getAttribute("data-income"), 10));
+            $("income").dispatchEvent(new Event("input"));
+          });
+        }
+
+        bindFmt("income", "incomeFmt");
+        bindFmt("socialManual", "socialFmt");
+        bindFmt("otherDeduct", "otherFmt");
+        bindFmt("donated", "donatedFmt");
+
+        var radios = document.querySelectorAll('input[type="radio"]');
+        for (var r = 0; r < radios.length; r++) radios[r].addEventListener("change", recalc);
+        $("socialToggle").addEventListener("toggle", recalc);
+        $("socialManual").addEventListener("input", recalc);
+
+        function radioVal(name){
+          var el = document.querySelector('input[name="' + name + '"]:checked');
+          return el ? el.value : "";
+        }
+
+        /* ---------- tax model ---------- */
+        function salaryDeduction(income){
+          if (income <= 0) return 0;
+          if (income <= 1625000) return 550000;
+          if (income <= 1800000) return income * 0.4 - 100000;
+          if (income <= 3600000) return income * 0.3 + 80000;
+          if (income <= 6600000) return income * 0.2 + 440000;
+          if (income <= 8500000) return income * 0.1 + 1100000;
+          return 1950000;
+        }
+        function marginalRate(taxable){
+          if (taxable <= 1950000) return 0.05;
+          if (taxable <= 3300000) return 0.10;
+          if (taxable <= 6950000) return 0.20;
+          if (taxable <= 9000000) return 0.23;
+          if (taxable <= 18000000) return 0.33;
+          if (taxable <= 40000000) return 0.40;
+          return 0.45;
+        }
+
+        function recalc(){
+          var income = parseMoney($("income"));
+          var family = radioVal("family");
+          var spouseResident = family === "spouse_low" ? 330000 : 0;
+          var spouseIncomeTax = family === "spouse_low" ? 380000 : 0;
+          var dep = state.dep;
+
+          var socialAuto = Math.round(income * 0.145);
+          $("socialAuto").textContent = fmt(socialAuto) + " 日元";
+          var manualOpen = $("socialToggle").open;
+          var manualVal = parseMoney($("socialManual"));
+          var social = (manualOpen && manualVal > 0) ? manualVal : socialAuto;
+
+          var other = parseMoney($("otherDeduct"));
+          var donated = parseMoney($("donated"));
+          var muni = state.muni;
+          var arrival = radioVal("arrival");
+          var stay = radioVal("stay");
+          var kakutei = radioVal("kakutei") === "yes";
+
+          var ded = salaryDeduction(income);
+          var salary = Math.max(0, income - ded);
+
+          /* 住民税 */
+          var resDeductions = social + 430000 + spouseResident + dep * 330000 + other;
+          var resTaxable = Math.max(0, salary - resDeductions);
+          var shotokuWari = Math.max(0, resTaxable * 0.10 - 2500);
+
+          /* 所得税边际税率 */
+          var itDeductions = social + 480000 + spouseIncomeTax + dep * 380000 + other;
+          var itTaxable = Math.max(0, salary - itDeductions);
+          var rate = marginalRate(itTaxable);
+
+          var limit = 0;
+          if (shotokuWari > 0) {
+            var raw = shotokuWari * 0.20 / (0.9 - rate * 1.021) + 2000;
+            limit = Math.floor(raw / 1000) * 1000;
+            if (limit < 0) limit = 0;
+          }
+
+          /* ---------- outputs ---------- */
+          $("limitNum").textContent = fmt(limit);
+          $("donatedNum").textContent = fmt(donated);
+          var remain = Math.max(0, limit - donated);
+          var over = Math.max(0, donated - limit);
+          $("remainNum").textContent = fmt(remain);
+          $("remainLabel").textContent = over > 0 ? "已超出上限" : "还可再捐";
+
+          var pr = $("promoRemain");
+          if (pr) {
+            if (limit <= 0) {
+              pr.innerHTML = "按上方计算，你今年几乎<b>没有可扣除的额度</b>——先别急着下单，捐了基本是全额自付。";
+            } else if (over > 0) {
+              pr.innerHTML = "你已经<b>超出上限 " + fmt(over) + " 日元</b>，超出部分全额自付，今年先不要再捐了。";
+            } else if (remain <= 0) {
+              pr.innerHTML = "你的额度已经<b>捐满了</b>，今年不用再挑了——再捐的部分要全额自付。";
+            } else {
+              pr.innerHTML = "按上方计算，你还可再捐 <b>" + fmt(remain) + " 日元</b>。在剩余额度内挑返礼品，超出的部分要全额自付。";
+            }
+          }
+
+          var pct = limit > 0 ? Math.min(100, donated / limit * 100) : (donated > 0 ? 100 : 0);
+          $("barFill").style.width = pct + "%";
+          $("bar").classList.toggle("over", over > 0);
+          $("barLeft").textContent = "已捐 " + fmt(donated) + " 日元";
+          $("barRight").textContent = "上限 " + fmt(limit) + " 日元";
+
+          var sp = $("selfpay");
+          sp.classList.remove("bad");
+          if (limit <= 0) {
+            sp.classList.add("bad");
+            sp.innerHTML = "按现在的收入估算，<b>几乎没有可扣除的税额</b>：捐多少基本都要全额自付，等于原价买返礼品。";
+          } else if (over > 0) {
+            sp.classList.add("bad");
+            sp.innerHTML = "已超出上限 <b>" + fmt(over) + " 日元</b>，超出部分基本全额自付。预计总自付约 <b>" + fmt(2000 + over) + " 日元</b>（而不是 2,000 日元）。";
+          } else if (donated >= limit && limit > 0) {
+            sp.innerHTML = "已捐满上限。预计自付约 <b>2,000 日元</b>，其余通过所得税退税＋住民税扣除返还。";
+          } else {
+            sp.innerHTML = "若按剩余额度再捐 <b>" + fmt(remain) + " 日元</b>捐满，预计自付约 <b>2,000 日元</b>，其余通过所得税退税＋住民税扣除返还。";
+          }
+
+          /* ---------- breakdown ---------- */
+          $("bdIncome").textContent = fmt(income) + " 日元";
+          $("bdDeduct").textContent = fmt(ded) + " 日元";
+          $("bdSalary").textContent = fmt(salary) + " 日元";
+          $("bdSocial").textContent = fmt(social) + " 日元" + ((manualOpen && manualVal > 0) ? "（手动）" : "（自动估算）");
+          $("bdBasic").textContent = fmt(430000 + spouseResident + dep * 330000 + other) + " 日元";
+          $("bdTaxable").textContent = fmt(resTaxable) + " 日元";
+          $("bdWari").textContent = fmt(shotokuWari) + " 日元";
+          $("bdRate").textContent = Math.round(rate * 100) + "%";
+          $("bdLimit").textContent = fmt(limit) + " 日元";
+
+          /* ---------- alerts ---------- */
+          var html = "";
+
+          /* a. 离日警告 */
+          if (stay === "no") {
+            html += '<div class="alert danger" role="alert"><h3>⚠ 明年 1 月 1 日不在日本：住民税扣除基本拿不到</h3>'
+              + '<p>住民税按<b>翌年 1 月 1 日</b>的住民登记课税。2027 年 1 月 1 日你不在日本，就没有 2027 年度的住民税，故乡纳税里占大头的<b>住民税扣除部分（约占可退金额的大半）拿不到</b>，一站式特例（ワンストップ特例）也无效。</p>'
+              + '<p><b>建议：今年不要捐，或只捐小额。</b>所得税部分只能靠确定申告争取退回一小部分，远不到「自付 2,000 日元」的效果。</p></div>';
+          } else if (stay === "unsure") {
+            html += '<div class="alert warn"><h3>去留未定？先按「可能离日」保守处理</h3>'
+              + '<p>住民税按<b>翌年 1 月 1 日</b>的住民登记课税：如果 2027 年 1 月 1 日你已离日并取消住民登记，住民税扣除部分（占可退金额大半）会拿不到，一站式特例也无效。离日可能性不低的话，建议只捐小额或等确定后再捐。</p></div>';
+          }
+
+          /* b. 刚来 + 低收入 */
+          if ((arrival === "2026" && income < 2500000) || income < 1000000) {
+            if (limit <= 0) {
+              html += '<div class="alert danger" role="alert"><h3>⚠ 你的上限接近 0：捐了等于原价买返礼品</h3>'
+                + '<p>故乡纳税的上限由<b>今年（2026 年）在日本的收入</b>决定。没有纳税额就没有可扣金额——学生、无收入或今年刚来只工作了几个月的人，上限可能只有几千日元甚至 0。先确认今年的实际年收入再决定要不要捐。</p></div>';
+            } else {
+              html += '<div class="alert warn"><h3>2026 年刚来日本：上限按今年实际收入算</h3>'
+                + '<p>上限由<b>今年在日本的收入</b>决定，不是按明年全年收入。如果你是年中来日、今年只领了几个月工资，上限会比「全年工作」的目安表低很多（当前估算约 <b>' + fmt(limit) + ' 日元</b>）。学生和无收入者没有可扣税额，捐赠等于原价购买返礼品。</p></div>';
+            }
+          } else if (arrival === "2026") {
+            html += '<div class="alert warn"><h3>2026 年刚来日本：请按今年实际到手月数填收入</h3>'
+              + '<p>上限由<b>今年在日本的实际收入</b>决定。年中来日的话，「预计年收入」请填今年 1–12 月在日本实际能拿到的工资总额，不要按明年全年收入估算，否则上限会算高、超额部分要全额自付。</p></div>';
+          }
+
+          /* c. 手续建议 */
+          if (muni >= 6 || kakutei) {
+            var reason = muni >= 6 ? "你捐赠的自治体已达 " + muni + " 个（超过 5 个）" : "你本来就需要确定申告";
+            html += '<div class="alert warn"><h3>手续：必须走确定申告</h3>'
+              + '<p>' + reason + '，<b>不能使用一站式特例</b>。请在 2027 年 2–3 月的确定申告中，把全部故乡纳税一并写入申告书。</p>'
+              + '<p>注意：一旦提交确定申告，<b>之前提交的一站式特例申请全部作废</b>——千万别漏写任何一个自治体，收据请全部保存好。</p></div>';
+          } else if (muni >= 1) {
+            html += '<div class="alert ok"><h3>手续：可用一站式特例（ワンストップ特例）</h3>'
+              + '<p>你捐了 ' + muni + ' 个自治体（≤ 5 个）且不需要确定申告，可以免办确定申告。每个自治体的一站式申请书须在 <span class="date">2027 年 1 月 10 日前必着</span>寄到对应自治体——是「寄到」不是「寄出」，年末请尽早寄。</p>'
+              + '<p>之后若因其他原因办了确定申告，一站式申请会全部作废，记得把故乡纳税一并写进申告书。</p></div>';
+          } else {
+            html += '<div class="alert ok"><h3>手续：先选好走哪条路</h3>'
+              + '<p>还没开始捐的话先记住分界线：全年捐赠自治体 <b>≤ 5 个</b>且不需要确定申告 → 可用一站式特例（申请书须在 <span class="date">2027 年 1 月 10 日前必着</span>寄到各自治体）；<b>≥ 6 个</b>或本来就要确定申告 → 必须走确定申告，且一站式申请会全部作废。</p></div>';
+          }
+
+          $("alerts").innerHTML = html;
+        }
+
+        recalc();
+      })();
+    </script>
+  <script data-goatcounter="https://japan-checklist.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
