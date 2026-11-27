@@ -629,17 +629,23 @@
             if (limit < 0) limit = 0;
           }
 
+          /* 离日则住民税扣除归零：按「自付仅 2,000 日元」的口径，有效上限为 0。
+             （公式算出的 limit 假设住民税扣除存在；2027/1/1 不在日本时该部分拿不到，
+             因此所有对外显示的上限、剩余额度、自付与推广文案都改用 effLimit。
+             下方红色警告已解释原因。） */
+          var effLimit = (stay === "no") ? 0 : limit;
+
           /* ---------- outputs ---------- */
-          $("limitNum").textContent = fmt(limit);
+          $("limitNum").textContent = fmt(effLimit);
           $("donatedNum").textContent = fmt(donated);
-          var remain = Math.max(0, limit - donated);
-          var over = Math.max(0, donated - limit);
+          var remain = Math.max(0, effLimit - donated);
+          var over = Math.max(0, donated - effLimit);
           $("remainNum").textContent = fmt(remain);
           $("remainLabel").textContent = over > 0 ? "已超出上限" : "还可再捐";
 
           var pr = $("promoRemain");
           if (pr) {
-            if (limit <= 0) {
+            if (effLimit <= 0) {
               pr.innerHTML = "按上方计算，你今年几乎<b>没有可扣除的额度</b>——先别急着下单，捐了基本是全额自付。";
             } else if (over > 0) {
               pr.innerHTML = "你已经<b>超出上限 " + fmt(over) + " 日元</b>，超出部分全额自付，今年先不要再捐了。";
@@ -650,21 +656,21 @@
             }
           }
 
-          var pct = limit > 0 ? Math.min(100, donated / limit * 100) : (donated > 0 ? 100 : 0);
+          var pct = effLimit > 0 ? Math.min(100, donated / effLimit * 100) : (donated > 0 ? 100 : 0);
           $("barFill").style.width = pct + "%";
           $("bar").classList.toggle("over", over > 0);
           $("barLeft").textContent = "已捐 " + fmt(donated) + " 日元";
-          $("barRight").textContent = "上限 " + fmt(limit) + " 日元";
+          $("barRight").textContent = "上限 " + fmt(effLimit) + " 日元";
 
           var sp = $("selfpay");
           sp.classList.remove("bad");
-          if (limit <= 0) {
+          if (effLimit <= 0) {
             sp.classList.add("bad");
             sp.innerHTML = "按现在的收入估算，<b>几乎没有可扣除的税额</b>：捐多少基本都要全额自付，等于原价买返礼品。";
           } else if (over > 0) {
             sp.classList.add("bad");
             sp.innerHTML = "已超出上限 <b>" + fmt(over) + " 日元</b>，超出部分基本全额自付。预计总自付约 <b>" + fmt(2000 + over) + " 日元</b>（而不是 2,000 日元）。";
-          } else if (donated >= limit && limit > 0) {
+          } else if (donated >= effLimit && effLimit > 0) {
             sp.innerHTML = "已捐满上限。预计自付约 <b>2,000 日元</b>，其余通过所得税退税＋住民税扣除返还。";
           } else {
             sp.innerHTML = "若按剩余额度再捐 <b>" + fmt(remain) + " 日元</b>捐满，预计自付约 <b>2,000 日元</b>，其余通过所得税退税＋住民税扣除返还。";
@@ -679,7 +685,7 @@
           $("bdTaxable").textContent = fmt(resTaxable) + " 日元";
           $("bdWari").textContent = fmt(shotokuWari) + " 日元";
           $("bdRate").textContent = Math.round(rate * 100) + "%";
-          $("bdLimit").textContent = fmt(limit) + " 日元";
+          $("bdLimit").textContent = fmt(effLimit) + " 日元";
 
           /* ---------- alerts ---------- */
           var html = "";
@@ -696,12 +702,12 @@
 
           /* b. 刚来 + 低收入 */
           if ((arrival === "2026" && income < 2500000) || income < 1000000) {
-            if (limit <= 0) {
+            if (effLimit <= 0) {
               html += '<div class="alert danger" role="alert"><h3>⚠ 你的上限接近 0：捐了等于原价买返礼品</h3>'
                 + '<p>故乡纳税的上限由<b>今年（2026 年）在日本的收入</b>决定。没有纳税额就没有可扣金额——学生、无收入或今年刚来只工作了几个月的人，上限可能只有几千日元甚至 0。先确认今年的实际年收入再决定要不要捐。</p></div>';
             } else {
               html += '<div class="alert warn"><h3>2026 年刚来日本：上限按今年实际收入算</h3>'
-                + '<p>上限由<b>今年在日本的收入</b>决定，不是按明年全年收入。如果你是年中来日、今年只领了几个月工资，上限会比「全年工作」的目安表低很多（当前估算约 <b>' + fmt(limit) + ' 日元</b>）。学生和无收入者没有可扣税额，捐赠等于原价购买返礼品。</p></div>';
+                + '<p>上限由<b>今年在日本的收入</b>决定，不是按明年全年收入。如果你是年中来日、今年只领了几个月工资，上限会比「全年工作」的目安表低很多（当前估算约 <b>' + fmt(effLimit) + ' 日元</b>）。学生和无收入者没有可扣税额，捐赠等于原价购买返礼品。</p></div>';
             }
           } else if (arrival === "2026") {
             html += '<div class="alert warn"><h3>2026 年刚来日本：请按今年实际到手月数填收入</h3>'
